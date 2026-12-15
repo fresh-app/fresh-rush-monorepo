@@ -24,13 +24,20 @@
    * a [hash] token.
    *
    * Other available tokens:
-   *  - [projectName]
-   *  - [projectName:normalize]
-   *  - [phaseName]
-   *  - [phaseName:normalize]
-   *  - [phaseName:trimPrefix]
+   *  - [projectName]             Example: "@my-scope/my-project"
+   *  - [projectName:normalize]   Example: "my-scope+my-project"
+   *  - [phaseName]               Example: "_phase:test/api"
+   *  - [phaseName:normalize]     Example: "_phase:test+api"
+   *  - [phaseName:trimPrefix]    Example: "test/api"
+   *  - [os]                      Example: "win32"
+   *  - [arch]                    Example: "x64"
    */
   // "cacheEntryNamePattern": "[projectName:normalize]-[phaseName:normalize]-[hash]"
+
+  /**
+   * (Optional) Salt to inject during calculation of the cache key. This can be used to invalidate the cache for all projects when the salt changes.
+   */
+  // "cacheHashSalt": "1",
 
   /**
    * Use this configuration with "cacheProvider"="azure-blob-storage"
@@ -54,6 +61,19 @@
     // "azureEnvironment": "AzurePublicCloud",
 
     /**
+     * An optional custom endpoint URL for the Azure Blob Storage account. Use this to connect to Azurite,
+     * private endpoints, or storage emulators. When specified, this overrides the default endpoint derived
+     * from "storageAccountName". The URL must start with "http://" or "https://".
+     *
+     * A credential saved by "rush update-cloud-credentials" is used only with the endpoint that it was
+     * saved for. An Azure login ("rush update-cloud-credentials --interactive") needs an "https://"
+     * endpoint. For an "http://" endpoint, such as Azurite, provide a SAS token with
+     * "rush update-cloud-credentials --credential" or the RUSH_BUILD_CACHE_CREDENTIAL environment
+     * variable, or read without a credential.
+     */
+    // "storageEndpoint": "http://127.0.0.1:10000/devstoreaccount1",
+
+    /**
      * An optional prefix for cache item blob names.
      */
     // "blobPrefix": "my-prefix",
@@ -61,7 +81,17 @@
     /**
      * If set to true, allow writing to the cache. Defaults to false.
      */
-    // "isCacheWriteAllowed": true
+    // "isCacheWriteAllowed": true,
+
+    /**
+     * The Entra ID login flow to use. Defaults to 'AdoCodespacesAuth' on GitHub Codespaces, 'InteractiveBrowser' otherwise.
+     */
+    // "loginFlow": "InteractiveBrowser",
+
+    /**
+     * If set to true, reading the cache requires authentication. Defaults to false.
+     */
+    // "readRequiresAuthentication": true
   },
 
   /**
@@ -94,6 +124,49 @@
 
     /**
      * If set to true, allow writing to the cache. Defaults to false.
+     */
+    // "isCacheWriteAllowed": true
+  },
+
+  /**
+   * Use this configuration with "cacheProvider"="http"
+   */
+  "httpConfiguration": {
+    /**
+     * (Required) The URL of the server that stores the caches.
+     * Example: "https://build-cacches.example.com/"
+     */
+    // "url": "https://build-cacches.example.com/",
+
+    /**
+     * (Optional) The HTTP method to use when writing to the cache (defaults to PUT).
+     * Should be one of PUT, POST, or PATCH.
+     * Example: "PUT"
+     */
+    // "uploadMethod": "PUT",
+
+    /**
+     * (Optional) HTTP headers to pass to the cache server.
+     * Example: { "X-HTTP-Company-Id": "109283" }
+     */
+    // "headers": {},
+
+    /**
+     * (Optional) Shell command that prints the authorization token needed to communicate with the
+     * cache server, and exits with exit code 0. This command will be executed from the root of
+     * the monorepo.
+     * Example: { "exec": "node", "args": ["common/scripts/auth.js"] }
+     */
+    // "tokenHandler": { "exec": "node", "args": ["common/scripts/auth.js"] },
+
+    /**
+     * (Optional) Prefix for cache keys.
+     * Example: "my-company-"
+     */
+    // "cacheKeyPrefix": "",
+
+    /**
+     * (Optional) If set to true, allow writing to the cache. Defaults to false.
      */
     // "isCacheWriteAllowed": true
   }
